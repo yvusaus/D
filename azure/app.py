@@ -1310,7 +1310,7 @@ def create_vm_operation(subscription_id, credential, name, location, username, p
 
 
 def generate_vm_credentials():
-    username = "yvus"
+    username = "azureuser"
     password = "Aa1!" + "".join(secrets.choice(VM_PASSWORD_ALPHABET) for _ in range(24))
     return username, password
 
@@ -2257,6 +2257,8 @@ def account_rename(credential_id):
         clear_vm_cache(credential_record.id)
         flash("账号名称已修改。")
     return redirect(url_for("index", page=page, per_page=page_size))
+
+
 
 
 @app.route("/account/<int:credential_id>/proxy", methods=["POST"])
