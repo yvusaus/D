@@ -604,6 +604,8 @@ def create_or_update_vm(subscription_id, credential, tag, location, username, pa
                                                                           NIC_NAME,
                                                                           {
                                                                               "location": LOCATION,
+                                                                              # 加速网络：2 核以上机型支持，B1s(1核)不支持
+                                                                              "enable_accelerated_networking": "B1s" not in SIZE,
                                                                               "ip_configurations": ip_configurations,
                                                                               "network_security_group": {
                                                                                   "id": security_group_result.id
