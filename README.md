@@ -7,13 +7,13 @@ Azure 开机面板：多账号、代理管理、创建/删除 VM、换 IP、订�
 Debian 12/13 新机器，root 运行。带域名（自动配 Nginx 反代 + HTTPS 证书，域名先解析到本机）：
 
 ```bash
-bash <(wget -qO- https://raw.githubusercontent.com/yvusaus/ds/main/install-panel.sh) 你的域名
+bash <(wget -qO- https://raw.githubusercontent.com/yvusaus/D/main/install-panel.sh) 你的域名
 ```
 
 不带域名（只装面板本体，之后自行配反代）：
 
 ```bash
-bash <(wget -qO- https://raw.githubusercontent.com/yvusaus/ds/main/install-panel.sh)
+bash <(wget -qO- https://raw.githubusercontent.com/yvusaus/D/main/install-panel.sh)
 ```
 
 自动装好：基础组件 → BBR + TCP 调优 → swap（小内存）→ Docker → 拉源码构建 → 启动面板 → 管理员账号（用户名 `yvus`，随机密码，装完在 SSH 里打印）→ `ds` 管理命令。

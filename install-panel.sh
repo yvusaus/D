@@ -36,7 +36,7 @@ docker --version
 
 echo "=== 5. 拉面板源码并构建 ==="
 rm -rf /root/ds-src
-git clone --depth 1 https://github.com/yvusaus/ds.git /root/ds-src >/tmp/git.log 2>&1 || { tail -20 /tmp/git.log; exit 1; }
+git clone --depth 1 https://github.com/yvusaus/D.git /root/ds-src >/tmp/git.log 2>&1 || { tail -20 /tmp/git.log; exit 1; }
 cd /root/ds-src && docker build -q -t azure-manager-proxy . >/tmp/build.log 2>&1 || { tail -20 /tmp/build.log; exit 1; }
 echo BUILD_OK
 
