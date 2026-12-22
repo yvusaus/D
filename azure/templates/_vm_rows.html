@@ -1,0 +1,117 @@
+{% for vm in vms %}
+<tr>
+    <td class="vm-name-column">
+        <span class="vm-name" title="{{ vm.name }}">{{ vm.name }}</span>
+    </td>
+    <td class="font-monospace vm-ip-column">{% for ip in vm.public_ips %}<div class="vm-ip-line">{{ ip }}</div>{% else %}未分配{% endfor %}</td>
+    <td class="vm-location-column">{{ vm.location }}</td>
+    <td class="vm-size-column">{{ vm.size }}</td>
+    <td class="vm-status-column">
+        <span class="badge status-badge vm-status-{{ vm.power_state }}">{{ vm.power_state }}</span>
+        {% if vm.details_error %}<div class="small text-danger mt-1">{{ vm.details_error }}</div>{% endif %}
+    </td>
+    <td class="vm-actions-column">
+        <div class="vm-action-group">
+            <form method="post" action="{{ url_for('start_vm', credential_id=credential.id) }}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <input type="hidden" name="resource_group" value="{{ vm.resource_group }}">
+                <input type="hidden" name="vm_name" value="{{ vm.name }}">
+                <button class="btn btn-sm btn-success vm-action-button" type="submit"
+                        title="启动 {{ vm.name }}" aria-label="启动 {{ vm.name }}">
+                    <i class="bi bi-play-fill" aria-hidden="true"></i>
+                    <span class="vm-action-label">启动</span>
+                </button>
+            </form>
+            <form method="post" action="{{ url_for('stop_vm', credential_id=credential.id) }}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <input type="hidden" name="resource_group" value="{{ vm.resource_group }}">
+                <input type="hidden" name="vm_name" value="{{ vm.name }}">
+                <button class="btn btn-sm btn-secondary vm-action-button" type="submit"
+                        title="停止 {{ vm.name }}" aria-label="停止 {{ vm.name }}">
+                    <i class="bi bi-stop-fill" aria-hidden="true"></i>
+                    <span class="vm-action-label">停止</span>
+                </button>
+            </form>
+            {% if vm.has_ipv4_public|default(false) %}
+            <form method="post" action="{{ url_for('changeip_vm', credential_id=credential.id) }}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <input type="hidden" name="resource_group" value="{{ vm.resource_group }}">
+                <input type="hidden" name="vm_name" value="{{ vm.name }}">
+                <button class="btn btn-sm btn-info vm-action-button" type="button"
+                        data-bs-toggle="modal" data-bs-target="#confirm-action-modal"
+                        data-confirm-title="更换公网 IPv4"
+                        data-confirm-body="确定更换 {{ vm.name }} 的公网 IPv4？IPv6 不受影响。"
+                        data-confirm-class="btn-info"
+                        title="更换公网 IPv4 {{ vm.name }}" aria-label="更换公网 IPv4 {{ vm.name }}">
+                    <span class="ip-version-icon" aria-hidden="true">4</span>
+                    <span class="vm-action-label">更换 IPv4</span>
+                </button>
+            </form>
+            {% endif %}
+            {% if vm.has_ipv4_public|default(false) %}
+            <form method="post" action="{{ url_for('deleteipv4_vm', credential_id=credential.id) }}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <input type="hidden" name="resource_group" value="{{ vm.resource_group }}">
+                <input type="hidden" name="vm_name" value="{{ vm.name }}">
+                <button class="btn btn-sm bi-x-circle vm-action-button" type="button"
+                        data-bs-toggle="modal" data-bs-target="#confirm-action-modal"
+                        data-confirm-title="删除公网 IPv4"
+                        data-confirm-body="确定删除 {{ vm.name }} 的公网 IPv4？删掉后只能用 IPv6 连这台机器（你的网络没有 IPv6 就连不上），且不再为 IPv4 收费。"
+                        data-confirm-class="bi-x-circle"
+                        title="删除公网 IPv4 {{ vm.name }}" aria-label="删除公网 IPv4 {{ vm.name }}">
+                    <i class="bi btn-outline-danger" aria-hidden="true"></i>
+                    <span class="vm-action-label">删除 IPv4</span>
+                </button>
+            </form>
+            {% endif %}
+            {% if vm.has_ipv6_public|default(false) %}
+            <form method="post" action="{{ url_for('changeipv6_vm', credential_id=credential.id) }}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <input type="hidden" name="resource_group" value="{{ vm.resource_group }}">
+                <input type="hidden" name="vm_name" value="{{ vm.name }}">
+                <button class="btn btn-sm btn-info vm-action-button" type="button"
+                        data-bs-toggle="modal" data-bs-target="#confirm-action-modal"
+                        data-confirm-title="更换公网 IPv6"
+                        data-confirm-body="确定更换 {{ vm.name }} 的公网 IPv6？IPv4 不受影响。"
+                        data-confirm-class="btn-info"
+                        title="更换公网 IPv6 {{ vm.name }}" aria-label="更换公网 IPv6 {{ vm.name }}">
+                    <span class="ip-version-icon" aria-hidden="true">6</span>
+                    <span class="vm-action-label">更换 IPv6</span>
+                </button>
+            </form>
+            {% endif %}
+            {% if vm.has_ipv6_public|default(false) %}
+            <form method="post" action="{{ url_for('deleteipv6_vm', credential_id=credential.id) }}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <input type="hidden" name="resource_group" value="{{ vm.resource_group }}">
+                <input type="hidden" name="vm_name" value="{{ vm.name }}">
+                <button class="btn btn-sm bi-x-circle vm-action-button" type="button"
+                        data-bs-toggle="modal" data-bs-target="#confirm-action-modal"
+                        data-confirm-title="删除公网 IPv6"
+                        data-confirm-body="确定删除 {{ vm.name }} 的公网 IPv6？机器和 IPv4 不受影响。"
+                        data-confirm-class="bi-x-circle"
+                        title="删除公网 IPv6 {{ vm.name }}" aria-label="删除公网 IPv6 {{ vm.name }}">
+                    <i class="bi btn-outline-danger" aria-hidden="true"></i>
+                    <span class="vm-action-label">删除 IPv6</span>
+                </button>
+            </form>
+            {% endif %}
+            <form method="post" action="{{ url_for('delete_vm', credential_id=credential.id) }}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <input type="hidden" name="resource_group" value="{{ vm.resource_group }}">
+                <input type="hidden" name="vm_name" value="{{ vm.name }}">
+                <button class="btn btn-sm btn-danger vm-action-button" type="button"
+                        data-bs-toggle="modal" data-bs-target="#confirm-action-modal"
+                        data-confirm-title="删除 VM"
+                        data-confirm-body="将删除 {{ vm.name }} 所在的整个资源组（机器、硬盘、网卡、公网 IP、防火墙全部一起删），且无法恢复。确定继续？"
+                        title="删除 {{ vm.name }}" aria-label="删除 {{ vm.name }}">
+                    <i class="bi bi-trash3" aria-hidden="true"></i>
+                    <span class="vm-action-label">删除</span>
+                </button>
+            </form>
+        </div>
+    </td>
+</tr>
+{% else %}
+<tr><td colspan="6" class="empty-state">当前订阅没有 VM</td></tr>
+{% endfor %}

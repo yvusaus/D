@@ -1,0 +1,163 @@
+{% extends 'base.html' %}
+
+{% block content %}
+{% set modal_values = proxy_modal['values'] if proxy_modal else {} %}
+{% set edit_mode = proxy_modal and proxy_modal.mode == 'edit' %}
+
+<div class="app-page-header mb-4">
+    <div>
+        <h1 class="app-page-title">代理管理</h1>
+        <p class="app-page-subtitle">面板调用 Azure API 时使用的出站代理，每个 Azure 账号可单独选择</p>
+    </div>
+    <a class="btn btn-sm btn-primary app-primary-action" href="{{ url_for('proxy_index', modal='add') }}"
+       data-bs-toggle="modal" data-bs-target="#proxy-modal"
+       data-proxy-mode="add" data-action="{{ url_for('proxy_add') }}">
+        <i class="bi bi-plus-circle" aria-hidden="true"></i>
+        添加代理
+    </a>
+</div>
+
+<div class="table-panel table-responsive">
+    <table class="table table-hover align-middle mb-0">
+        <thead>
+            <tr>
+                <th>名称</th>
+                <th>代理地址</th>
+                <th>账号</th>
+                <th>使用中</th>
+                <th>最近测试</th>
+                <th class="actions-column">操作</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for proxy in proxies %}
+            <tr>
+                <td>{{ proxy.name }}</td>
+                <td><code class="text-body">{{ proxy.display_address }}</code></td>
+                <td>{{ proxy.username or '—' }}{% if proxy.password %} <span class="text-body-secondary">(已设密码)</span>{% endif %}</td>
+                <td>{{ proxy.account_count }} 个账号</td>
+                <td>
+                    {% if proxy.last_test_at %}
+                        {% if proxy.last_test_ok %}
+                        <span class="badge text-bg-success">成功</span>
+                        <span class="text-body-secondary">出口 {{ proxy.last_test_exit_ip }} · {{ proxy.last_test_elapsed_ms }} ms · {{ proxy.last_test_at|local_datetime }}</span>
+                        {% else %}
+                        <span class="badge text-bg-danger">失败</span>
+                        <span class="text-body-secondary">{{ proxy.last_test_message }} · {{ proxy.last_test_at|local_datetime }}</span>
+                        {% endif %}
+                    {% else %}
+                    <span class="text-body-secondary">未测试</span>
+                    {% endif %}
+                </td>
+                <td class="actions-column">
+                    <div class="action-group">
+                        <form method="post" action="{{ url_for('proxy_test', proxy_id=proxy.id) }}">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                            <button class="btn btn-sm btn-light border" type="submit">
+                                <i class="bi bi-speedometer2" aria-hidden="true"></i>
+                                测试
+                            </button>
+                        </form>
+                        <a class="btn btn-sm btn-light border" href="{{ url_for('proxy_index', modal='edit', proxy_id=proxy.id) }}"
+                           data-bs-toggle="modal" data-bs-target="#proxy-modal"
+                           data-proxy-mode="edit" data-action="{{ url_for('proxy_edit', proxy_id=proxy.id) }}"
+                           data-name="{{ proxy.name }}" data-scheme="{{ proxy.scheme }}"
+                           data-host="{{ proxy.host }}" data-port="{{ proxy.port }}"
+                           data-username="{{ proxy.username or '' }}"
+                           data-has-password="{{ 'true' if proxy.password else 'false' }}">
+                            <i class="bi bi-pencil" aria-hidden="true"></i>
+                            编辑
+                        </a>
+                        <form method="post" action="{{ url_for('proxy_delete', proxy_id=proxy.id) }}">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                            <button class="btn btn-sm btn-danger" type="button"
+                                    data-bs-toggle="modal" data-bs-target="#confirm-action-modal"
+                                    data-confirm-title="删除代理" data-confirm-body="确定删除代理「{{ proxy.name }}」？正在被账号使用的代理不能删除，需先切换账号。">
+                                <i class="bi bi-trash3" aria-hidden="true"></i>
+                                删除
+                            </button>
+                        </form>
+                    </div>
+                </td>
+            </tr>
+            {% else %}
+            <tr><td colspan="6" class="empty-state">暂无代理，点右上角「添加代理」新增；账号默认直连调用 Azure API</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<div class="modal fade" id="proxy-modal" tabindex="-1" aria-labelledby="proxy-modal-title" aria-hidden="true"
+     data-open="{{ 'true' if proxy_modal else 'false' }}"
+     data-list-url="{{ url_for('proxy_index') }}">
+    <div class="modal-dialog account-modal-dialog modal-dialog-centered modal-dialog-scrollable">
+        <form class="modal-content" method="post" id="proxy-form"
+              action="{{ proxy_modal.action if proxy_modal else url_for('proxy_add') }}">
+            <div class="modal-header">
+                <h1 class="modal-title fs-5" id="proxy-modal-title">{{ '编辑代理' if edit_mode else '添加代理' }}</h1>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="关闭"></button>
+            </div>
+            <div class="modal-body">
+                {% if proxy_modal and proxy_modal.errors %}
+                <div class="alert alert-danger d-flex align-items-start gap-2" role="alert" id="proxy-modal-errors">
+                    <i class="bi bi-exclamation-circle flex-shrink-0" aria-hidden="true"></i>
+                    <div>{% for error in proxy_modal.errors %}<div>{{ error }}</div>{% endfor %}</div>
+                </div>
+                {% endif %}
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <div class="row app-form-grid">
+                    <div class="col-12">
+                        <label class="form-label" for="proxy-name">名称</label>
+                        <input class="form-control form-control-sm" id="proxy-name" type="text" name="name"
+                               value="{{ modal_values.get('name', '') }}" maxlength="80" autocomplete="off" required>
+                    </div>
+                    <div class="col-4">
+                        <label class="form-label" for="proxy-scheme">协议</label>
+                        <select class="form-select form-select-sm" id="proxy-scheme" name="scheme">
+                            {% for scheme in proxy_schemes %}
+                            <option value="{{ scheme }}" {% if modal_values.get('scheme', 'socks5') == scheme %}selected{% endif %}>{{ scheme }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="col-5">
+                        <label class="form-label" for="proxy-host">主机 / IP</label>
+                        <input class="form-control form-control-sm font-monospace" id="proxy-host" type="text" name="host"
+                               value="{{ modal_values.get('host', '') }}" autocomplete="off" required>
+                    </div>
+                    <div class="col-3">
+                        <label class="form-label" for="proxy-port">端口</label>
+                        <input class="form-control form-control-sm" id="proxy-port" type="number" name="port"
+                               value="{{ modal_values.get('port', '') }}" min="1" max="65535" required>
+                    </div>
+                    <div class="col-6">
+                        <label class="form-label" for="proxy-username">用户名（可空）</label>
+                        <input class="form-control form-control-sm" id="proxy-username" type="text" name="username"
+                               value="{{ modal_values.get('username', '') }}" maxlength="120" autocomplete="off">
+                    </div>
+                    <div class="col-6">
+                        <label class="form-label" for="proxy-password">密码（可空）</label>
+                        <input class="form-control form-control-sm" id="proxy-password" type="password" name="password"
+                               autocomplete="new-password">
+                        <div class="form-text" id="proxy-password-hint">
+                            {{ '已设置密码，留空保留原密码' if proxy_modal and proxy_modal.has_password else '密码加密保存，页面不回显' }}
+                        </div>
+                    </div>
+                    <div class="col-12" id="proxy-clear-password-row" {% if not (proxy_modal and proxy_modal.has_password) %}hidden{% endif %}>
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" id="proxy-clear-password" name="clear_password" value="1">
+                            <label class="form-check-label" for="proxy-clear-password">清除已保存的密码</label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-sm btn-light border" data-bs-dismiss="modal">取消</button>
+                <button class="btn btn-sm btn-primary" type="submit">
+                    <i class="bi bi-check-lg" aria-hidden="true"></i>
+                    保存代理
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}
