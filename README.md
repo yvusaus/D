@@ -2,36 +2,58 @@
 
 Azure 开机面板：多账号、代理管理、创建/删除 VM、换 IP、订阅状态查询。面板创建的机器用户名固定 `yvus`（root 密码相同），密码每台随机生成，在操作日志详情里显示。
 
-## 安装（Docker）
+## 一键安装
 
-克隆仓库并构建镜像（代码框右上角有复制按钮）：
+Debian 12/13 新机器，root 运行。带域名（自动配 Nginx 反代 + HTTPS 证书，域名先解析到本机）：
 
 ```bash
-git clone https://github.com/yvusaus/ds.git && cd ds && docker build -t azure-manager-proxy .
+bash <(wget -qO- https://raw.githubusercontent.com/yvusaus/ds/main/install-panel.sh) 你的域名
 ```
 
-启动面板（只绑本机 18888，前面用 Nginx/Caddy 反代 HTTPS）：
+不带域名（只装面板本体，之后自行配反代）：
 
 ```bash
-docker run -d --name az --restart unless-stopped -p 127.0.0.1:18888:18888 -v /root/azure-data:/root/azure azure-manager-proxy
+bash <(wget -qO- https://raw.githubusercontent.com/yvusaus/ds/main/install-panel.sh)
 ```
 
-创建管理员账号（用户名密码自己定）：
+自动装好：基础组件 → BBR + TCP 调优 → swap（小内存）→ Docker → 拉源码构建 → 启动面板 → 管理员账号（用户名 `yvus`，随机密码，装完在 SSH 里打印）→ `ds` 管理命令。
+
+## 日常管理命令
+
+看面板状态：
 
 ```bash
-docker exec az flask admin 你的用户名 你的密码
+ds status
 ```
 
-查看面板状态：
+看管理员用户名密码：
 
 ```bash
-docker ps --filter name=az
+ds link
 ```
 
-查看面板日志：
+重置管理员密码（随机新密码）：
 
 ```bash
-docker logs -f az
+ds reset
+```
+
+重启面板：
+
+```bash
+ds restart
+```
+
+看面板日志：
+
+```bash
+ds log
+```
+
+更新面板到仓库最新版（数据保留）：
+
+```bash
+ds update
 ```
 
 ## 数据与主密钥
