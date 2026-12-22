@@ -572,8 +572,8 @@ def create_or_update_vm(subscription_id, credential, tag, location, username, pa
             ]
         else:
             security_rules = [
-                allow_rule("allow-all-inbound", ["*"], 100, "Inbound"),
-                allow_rule("allow-all-outbound", ["*"], 100, "Outbound"),
+                allow_rule("allow-all-inbound", ["0.0.0.0/0"], 100, "Inbound"),
+                allow_rule("allow-all-outbound", ["0.0.0.0/0"], 100, "Outbound"),
             ]
         poller = network_client.network_security_groups.begin_create_or_update(
             RESOURCE_GROUP_NAME,
