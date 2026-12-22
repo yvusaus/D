@@ -90,7 +90,12 @@ case "$1" in
     docker run -d --name az --restart unless-stopped -p 127.0.0.1:18888:18888 -v /root/azure-data:/root/azure azure-manager-proxy >/dev/null
     echo UPDATE_OK
     ;;
-  *) echo "用法: ds [status|restart|log|link(看用户名密码)|reset(重置密码)|update(更新面板)]" ;;
+  uninstall)
+    docker rm -f az >/dev/null 2>&1 || true
+    docker rmi azure-manager-proxy >/dev/null 2>&1 || true
+    echo "面板已卸载（Docker/Nginx/证书/面板数据保留）"
+    ;;
+  *) echo "用法: ds [status|restart|log|link(看用户名密码)|reset(重置密码)|update(更新面板)|uninstall(卸载面板)]" ;;
 esac
 DS_EOF
 chmod +x /usr/local/bin/ds
@@ -126,6 +131,6 @@ echo "================ 安装完成 ================"
 echo "面板地址: $PANEL_URL"
 echo "管理员用户名: yvus"
 echo "管理员密码: $ADMIN_PASS"
-echo "管理命令: ds status | ds link(看用户名密码) | ds reset(重置密码) | ds restart | ds log | ds update"
+echo "管理命令: ds status | ds link(看用户名密码) | ds reset(重置密码) | ds restart | ds log | ds update | ds uninstall"
 echo "数据备份: /root/azure-data 里的 database.db 和 .master-key 一起备份"
 echo "=========================================="

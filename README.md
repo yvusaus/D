@@ -56,6 +56,12 @@ ds log
 ds update
 ```
 
+只卸载面板（Docker、Nginx、证书和面板数据都保留）：
+
+```bash
+ds uninstall
+```
+
 ## 数据与主密钥
 
 容器以 `/root/azure` 为当前启动目录。首次启动会在该目录生成：
