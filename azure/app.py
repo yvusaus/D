@@ -1348,6 +1348,8 @@ def vm_form_data(form, credential_record=None):
         count = 0
     if count not in range(1, 6):
         errors.append("创建数量必须在 1 到 5 之间")
+    if not values["tag"]:
+        values["tag"] = "vm" + "".join(secrets.choice(string.ascii_lowercase + string.digits) for _ in range(6))
     names = build_vm_names(values["tag"], count) if count else []
     if not names or any(not validate_vm_name(name, values["os"]) for name in names):
         errors.append("VM 名称必须以字母开头，只能包含字母、数字和连字符，并符合系统长度限制")
