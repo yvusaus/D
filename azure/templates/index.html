@@ -205,12 +205,7 @@
                         <label class="form-label" for="account-azure-password">密码</label>
                         <input class="form-control form-control-sm" id="account-azure-password" type="password" name="azure_password"
                                autocomplete="off">
-                        <div class="form-text">能提取 API 的不用填邮箱和密码，填下面三项即可；提不了 API 的填邮箱+密码即可，tenant/appId/password 留空。密码只用于登录授权，不保存。</div>
-                    </div>
-                    <div class="col-12">
-                        <label class="form-label" for="account-tenant-id">tenant</label>
-                        <input class="form-control form-control-sm font-monospace" id="account-tenant-id" type="text" name="tenant_id"
-                               value="{{ modal_values.get('tenant_id', '') }}" autocomplete="off">
+                        <div class="form-text">能提取 API 的不用填邮箱和密码，填下面三项即可；提不了 API 的填邮箱+密码即可，appId/password/tenant 留空。密码只用于登录授权，不保存。</div>
                     </div>
                     <div class="col-12">
                         <label class="form-label" for="account-client-id">appId</label>
@@ -224,6 +219,11 @@
                         <div class="form-text" id="account-secret-hint">
                             {{ '留空时保留现有password' if edit_mode else '保存前会验证 Azure 身份与订阅访问权限' }}
                         </div>
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label" for="account-tenant-id">tenant</label>
+                        <input class="form-control form-control-sm font-monospace" id="account-tenant-id" type="text" name="tenant_id"
+                               value="{{ modal_values.get('tenant_id', '') }}" autocomplete="off">
                     </div>
                     <div class="col-12">
                         <label class="form-label" for="account-proxy-id">API 出站代理</label>
