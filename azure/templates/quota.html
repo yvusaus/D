@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block title %}配额{% endblock %}
+{% block content %}
+<div class="container py-4">
+<h1 class="fs-4">配额：{{ record.account }}</h1>
+<table class="table"><thead><tr><th>位置</th><th>项目</th><th>已用</th><th>上限</th></tr></thead><tbody>
+{% for row in rows %}<tr><td>{{ row.location }}</td><td>{{ row.name }}</td><td>{{ row.current }}</td><td>{{ row.limit }}</td></tr>{% else %}<tr><td colspan="4">没查到配额</td></tr>{% endfor %}
+</tbody></table>
+<a class="btn btn-light border" href="{{ url_for('index') }}">返回</a>
+</div>
+{% endblock %}

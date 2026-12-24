@@ -85,6 +85,7 @@
                             <i class="bi bi-plus-circle" aria-hidden="true"></i>
                             创建 VM
                         </a>
+                        <a class="btn btn-sm btn-light border" href="{{ url_for('account_quota', credential_id=credential.id) }}">配额</a>
                         <a class="btn btn-sm btn-light border" href="{{ url_for('vm_list', credential_id=credential.id) }}">
                             <i class="bi bi-server" aria-hidden="true"></i>
                             管理 VM

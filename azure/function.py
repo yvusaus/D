@@ -904,3 +904,17 @@ def device_code_poll(device_code, proxies=None, session=None):
     if error in ("authorization_pending", "slow_down"):
         return {"status": "pending"}
     return {"status": "error", "message": _login_error_message(payload, response.status_code)}
+
+def quota_usage(subscription_id, credential, locations, proxies=None):
+    client = ComputeManagementClient(credential, subscription_id, **_client_kwargs(proxies))
+    rows = []
+    for location in locations:
+        try:
+            for usage in client.usage.list(location):
+                name = getattr(getattr(usage, "name", None), "value", "") or ""
+                if "B" in name or name in ("cores", "virtualMachines"):
+                    rows.append({"location": location, "name": getattr(getattr(usage, "name", None), "localized_value", name),
+                                 "current": usage.current_value, "limit": usage.limit})
+        except Exception:
+            logger.exception("quota query failed %s", location)
+    return rows

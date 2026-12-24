@@ -2684,6 +2684,17 @@ def delete_vm(credential_id):
 
 
 
+
+@app.route("/account/<int:credential_id>/quota")
+@login_required
+def account_quota(credential_id):
+    record = Credential.query.get_or_404(credential_id)
+    locations = record.get_allowed_locations() or ["southeastasia"]
+    rows = function.quota_usage(record.subscription_id, azure_credential(record), locations, proxies=account_proxies(record))
+    for row in rows:
+        row["location"] = LOCATION_LABELS.get(row["location"], row["location"])
+    return render_template("quota.html", record=record, rows=rows)
+
 @app.route("/logs/clear", methods=["POST"])
 @login_required
 def operation_logs_clear():
