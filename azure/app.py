@@ -1088,6 +1088,9 @@ def create_operation_log(credential_record, action, target):
         detail="任务等待执行",
     )
     db.session.add(operation_log)
+    OperationLog.query.filter(
+        OperationLog.created_at < datetime.utcnow() - timedelta(days=7)
+    ).delete(synchronize_session=False)
     db.session.commit()
     return operation_log.id
 
