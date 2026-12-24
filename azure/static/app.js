@@ -536,6 +536,22 @@ document.addEventListener("DOMContentLoaded", function () {
                 extractHint.textContent = "已自动填入 appId、password、tenant，sub_id 保存时自动查询。";
             });
         }
+        function copyTextFallback(text, done) {
+            var area = document.createElement("textarea");
+            area.value = text;
+            area.setAttribute("readonly", "");
+            area.style.position = "fixed";
+            area.style.top = "0";
+            area.style.opacity = "0";
+            document.body.appendChild(area);
+            area.focus();
+            area.select();
+            area.setSelectionRange(0, text.length);
+            var ok = false;
+            try { ok = document.execCommand("copy"); } catch (e) {}
+            document.body.removeChild(area);
+            if (ok) { done(); } else { window.prompt("长按复制下面内容", text); }
+        }
         var extractCopy = document.getElementById("account-extract-copy");
         var extractCommand = document.getElementById("account-extract-command");
         if (extractCopy && extractCommand) {
@@ -546,7 +562,9 @@ document.addEventListener("DOMContentLoaded", function () {
                     setTimeout(function () { extractCopy.textContent = "复制提取命令"; }, 1600);
                 }
                 if (navigator.clipboard && navigator.clipboard.writeText) {
-                    navigator.clipboard.writeText(text).then(done).catch(function () {});
+                    navigator.clipboard.writeText(text).then(done).catch(function () { copyTextFallback(text, done); });
+                } else {
+                    copyTextFallback(text, done);
                 }
             });
         }
@@ -651,14 +669,9 @@ document.addEventListener("DOMContentLoaded", function () {
                     setTimeout(function () { button.textContent = label; }, 1600);
                 }
                 if (navigator.clipboard && navigator.clipboard.writeText) {
-                    navigator.clipboard.writeText(text).then(done).catch(function () {});
+                    navigator.clipboard.writeText(text).then(done).catch(function () { copyTextFallback(text, done); });
                 } else {
-                    var area = document.createElement("textarea");
-                    area.value = text;
-                    document.body.appendChild(area);
-                    area.select();
-                    try { document.execCommand("copy"); done(); } catch (e) {}
-                    document.body.removeChild(area);
+                    copyTextFallback(text, done);
                 }
             });
         }
