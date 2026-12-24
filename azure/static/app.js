@@ -668,10 +668,10 @@ document.addEventListener("DOMContentLoaded", function () {
                     button.textContent = "已复制 ✓";
                     setTimeout(function () { button.textContent = label; }, 1600);
                 }
-                if (navigator.clipboard && navigator.clipboard.writeText) {
-                    navigator.clipboard.writeText(text).then(done).catch(function () { copyTextFallback(text, done); });
+                if (window.isSecureContext && navigator.clipboard && navigator.clipboard.writeText) {
+                    navigator.clipboard.writeText(text).then(done).catch(function () { window.prompt("长按复制下面内容", text); });
                 } else {
-                    copyTextFallback(text, done);
+                    window.prompt("长按复制下面内容", text);
                 }
             });
         }
