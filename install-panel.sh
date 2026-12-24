@@ -5,7 +5,7 @@ set -e
 export DEBIAN_FRONTEND=noninteractive
 [ "$(id -u)" = "0" ] || { echo "请用 root 运行"; exit 1; }
 DOMAIN="${1:-}"
-if [ -n "$DOMAIN" ]; then BIND=127.0.0.1; else BIND=0.0.0.0; fi
+if [ -n "$DOMAIN" ]; then BIND=127.0.0.1; SECURE=1; else BIND=0.0.0.0; SECURE=0; fi
 
 echo "=== 1. 基础组件 ==="
 apt-get update -y >/tmp/apt.log 2>&1
@@ -44,7 +44,7 @@ echo BUILD_OK
 echo "=== 6. 启动面板 ==="
 mkdir -p /root/azure-data
 docker rm -f az >/dev/null 2>&1 || true
-docker run -d --name az --restart unless-stopped -p ${BIND:-127.0.0.1}:18888:18888 -v /root/azure-data:/root/azure azure-manager-proxy >/dev/null
+docker run -d --name az --restart unless-stopped -e AZURE_MANAGER_SECURE_COOKIE=${SECURE:-1} -p ${BIND:-127.0.0.1}:18888:18888 -v /root/azure-data:/root/azure azure-manager-proxy >/dev/null
 for i in $(seq 1 30); do curl -s -o /dev/null http://127.0.0.1:18888/login && break; sleep 1; done
 curl -s -o /dev/null -w "面板本机检查 HTTP %{http_code}\n" http://127.0.0.1:18888/login
 
@@ -87,9 +87,9 @@ case "$1" in
     ;;
   update)
     cd /root/ds-src && git pull && docker build -q -t azure-manager-proxy . >/dev/null
-    if [ -f /etc/nginx/sites-enabled/ds-panel ]; then BIND=127.0.0.1; else BIND=0.0.0.0; fi
+    if [ -f /etc/nginx/sites-enabled/ds-panel ]; then BIND=127.0.0.1; SECURE=1; else BIND=0.0.0.0; SECURE=0; fi
     docker rm -f az >/dev/null
-    docker run -d --name az --restart unless-stopped -p $BIND:18888:18888 -v /root/azure-data:/root/azure azure-manager-proxy >/dev/null
+    docker run -d --name az --restart unless-stopped -e AZURE_MANAGER_SECURE_COOKIE=$SECURE -p $BIND:18888:18888 -v /root/azure-data:/root/azure azure-manager-proxy >/dev/null
     echo UPDATE_OK
     ;;
   uninstall)
