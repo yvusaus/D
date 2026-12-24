@@ -14,7 +14,7 @@
     <header class="navbar navbar-expand-md navbar-dark app-navbar">
         <div class="container app-container">
             <a class="navbar-brand d-inline-flex align-items-center gap-2" href="{{ url_for('index') if current_user.is_authenticated else url_for('login') }}">
-                <span class="app-brand-logo" aria-hidden="true" style="font-size:1.4rem;line-height:1">☁️</span>
+                <svg width="28" height="28" viewBox="0 0 24 24" aria-hidden="true"><path fill="#28a8ea" d="M13.2 2 4 20.5h6.2l1.5-3.4h5.1L18.4 20.5H22L13.2 2zm-.6 6.2 2.7 6.2h-5.4l2.7-6.2z"/></svg>
                 <span>Azure Manager</span>
             </a>
             {% if current_user.is_authenticated %}
