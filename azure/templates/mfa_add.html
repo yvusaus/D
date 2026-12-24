@@ -5,7 +5,7 @@
 <h1 class="fs-4">MFA 添加账号</h1>
 {% if not flow %}
 <form method="post"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="step" value="start">
-<div class="mb-3"><label class="form-label">账号名称</label><input class="form-control" name="account" required></div>
+<div class="mb-3"><label class="form-label">账号</label><input class="form-control" name="account" required></div>
 <div class="mb-3"><label class="form-label">邮箱</label><input class="form-control" name="email" required></div>
 <button class="btn btn-primary">开始 MFA 授权</button></form>
 {% else %}
