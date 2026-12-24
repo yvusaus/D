@@ -2046,6 +2046,11 @@ def account_add():
                         values["email"], values["azure_password"], proxies=proxies
                     )
                 except RuntimeError as error:
+                    if "多重验证" in str(error):
+                        flow = function.device_code_start(proxies=proxies)
+                        key = uuid.uuid4().hex
+                        _mfa_add_flows[key] = {"device_code": flow["device_code"], "account": values["account"], "email": values["email"], "proxy_id": values["proxy_id"]}
+                        return render_template("mfa_add.html", flow=flow, key=key)
                     errors.append(str(error))
                     login = None
                 if login is not None:
@@ -2135,12 +2140,12 @@ def account_mfa_add_poll():
     pending = _mfa_add_flows.get(key)
     if not pending:
         return jsonify(status="error", message="授权已过期，请重新开始")
-    result = function.device_code_poll(pending["device_code"])
+    result = function.device_code_poll(pending["device_code"], proxies=proxies_for_proxy(selected_proxy(pending.get("proxy_id"))))
     if result.get("status") == "ok":
         if not result.get("refresh_token"):
             return jsonify(status="error", message="微软没有返回授权，请重试")
         tenant = result.get("tenant_id") or "organizations"
-        credential = function.create_user_credential_object(tenant, result["refresh_token"])
+        credential = function.create_user_credential_object(tenant, result["refresh_token"], proxies=proxies_for_proxy(selected_proxy(pending.get("proxy_id"))))
         try:
             subscription_id = function.resolve_subscription_id(credential)
             function.validate_credential(subscription_id, credential)
@@ -2150,7 +2155,7 @@ def account_mfa_add_poll():
             return jsonify(status="error", message=friendly_error_message(error, context="验证账号失败"))
         record = Credential(account=pending["account"], email=pending["email"],
                             client_id=pending["email"], tenant_id=tenant,
-                            subscription_id=subscription_id, auth_type="user")
+                            subscription_id=subscription_id, proxy_id=pending.get("proxy_id"), auth_type="user")
         record.set_client_secret(result["refresh_token"])
         record.set_allowed_locations(allowed)
         if state:
