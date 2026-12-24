@@ -744,6 +744,8 @@ def change_ip(subscription_id, credential, resource_group_name, vm_name,
             nic_resource_group, nic_name, nic).result()
         logger.info("Changed static public %s for VM %s/%s", version,
                     resource_group_name, vm_name)
+        return "新{}：{}".format("IPv6" if version == "IPV6" else "IPv4",
+                                  replacement_ip.ip_address or replacement_ip_name)
     except Exception:
         logger.exception("Failed to replace static public %s for VM %s/%s",
                          version, resource_group_name, vm_name)
