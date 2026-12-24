@@ -10,7 +10,7 @@
 <button class="btn btn-primary">开始 MFA 授权</button></form>
 {% else %}
 <p>1. 打开 <a href="{{ flow.verification_uri }}" target="_blank">{{ flow.verification_uri }}</a></p>
-<p>2. 输入代码：<button type="button" class="btn btn-outline-primary" style="font-size:1.4rem" onclick="navigator.clipboard.writeText('{{ flow.user_code }}').then(()=>this.textContent='已复制 {{ flow.user_code }}')">{{ flow.user_code }} 点一下复制</button></p>
+<p>2. 输入代码：<button type="button" class="btn btn-sm btn-outline-primary" onclick="navigator.clipboard.writeText('{{ flow.user_code }}').then(()=>this.textContent='已复制 {{ flow.user_code }}')">{{ flow.user_code }}</button></p>
 <p>3. 登录并输验证器验证码，完成后自动添加。</p>
 <p id="mfa-status">等待授权…</p>
 <script>
