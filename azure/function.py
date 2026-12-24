@@ -730,6 +730,11 @@ def change_ip(subscription_id, credential, resource_group_name, vm_name,
         replacement_parameters["zones"] = public_ip.zones
 
     try:
+        ip_configuration.public_ip_address = None
+        network_client.network_interfaces.begin_create_or_update(
+            nic_resource_group, nic_name, nic).result()
+        network_client.public_ip_addresses.begin_delete(
+            public_ip_resource_group, public_ip_name).result()
         logger.info("Creating replacement static public %s %s for VM %s/%s",
                     version, replacement_ip_name, resource_group_name, vm_name)
         replacement_ip = network_client.public_ip_addresses.begin_create_or_update(
@@ -737,8 +742,6 @@ def change_ip(subscription_id, credential, resource_group_name, vm_name,
         ip_configuration.public_ip_address = {"id": replacement_ip.id}
         network_client.network_interfaces.begin_create_or_update(
             nic_resource_group, nic_name, nic).result()
-        network_client.public_ip_addresses.begin_delete(
-            public_ip_resource_group, public_ip_name).result()
         logger.info("Changed static public %s for VM %s/%s", version,
                     resource_group_name, vm_name)
     except Exception:
