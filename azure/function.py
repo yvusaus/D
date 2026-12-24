@@ -912,7 +912,7 @@ def quota_usage(subscription_id, credential, locations, proxies=None):
         try:
             for usage in client.usage.list(location):
                 name = getattr(getattr(usage, "name", None), "value", "") or ""
-                if True:
+                if name.lower() in ("standardbasv2family", "standardbpsv2family", "standardbsfamily"):
                     label = {"standardbasv2family": "B2ats_v2 免费", "standardbpsv2family": "B2pts_v2 免费", "standardbsfamily": "B1s 免费"}.get(name.lower(), getattr(getattr(usage, "name", None), "localized_value", name))
                     rows.append({"location": location, "name": label,
                                  "current": usage.current_value, "limit": usage.limit})
