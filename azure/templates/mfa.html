@@ -8,7 +8,7 @@
 <form method="post"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="btn btn-primary">开始 MFA 授权</button></form>
 {% else %}
 <p>1. 打开 <a href="{{ flow.verification_uri }}" target="_blank">{{ flow.verification_uri }}</a></p>
-<p>2. 输入代码：<strong style="font-size:1.4rem">{{ flow.user_code }}</strong></p>
+<p>2. 输入代码：<button type="button" class="btn btn-outline-primary" style="font-size:1.4rem" onclick="navigator.clipboard.writeText('{{ flow.user_code }}').then(()=>this.textContent='已复制 {{ flow.user_code }}')">{{ flow.user_code }} 点一下复制</button></p>
 <p>3. 登录这个账号并输验证器验证码，完成后这里会自动成功。</p>
 <p id="mfa-status">等待授权…</p>
 <script>
