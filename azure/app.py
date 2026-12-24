@@ -2695,7 +2695,7 @@ def account_quota(credential_id):
         row["location"] = LOCATION_LABELS.get(row["location"], row["location"])
     asia = ["新加坡", "马来西亚西部", "中国香港", "日本东京", "日本西部", "韩国中部", "韩国南部", "印度中部", "印度南部", "印度西部"]
     rows.sort(key=lambda r: (asia.index(r["location"]) if r["location"] in asia else 99,
-                             0 if "B" in r["name"] else 1))
+                             ["B2ats_v2 免费", "B2pts_v2 免费", "B1s 免费"].index(r["name"]) if r["name"] in ["B2ats_v2 免费", "B2pts_v2 免费", "B1s 免费"] else 9))
     return render_template("quota.html", record=record, rows=rows)
 
 @app.route("/logs/clear", methods=["POST"])
