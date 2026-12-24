@@ -2041,18 +2041,10 @@ def account_add():
             proxy_record = selected_proxy(values["proxy_id"])
             proxies = proxies_for_proxy(proxy_record)
             if values["auth_type"] == "user":
-                try:
-                    login = function.password_login(
-                        values["email"], values["azure_password"], proxies=proxies
-                    )
-                except RuntimeError as error:
-                    if "多重验证" in str(error):
-                        flow = function.device_code_start(proxies=proxies)
-                        key = uuid.uuid4().hex
-                        _mfa_add_flows[key] = {"device_code": flow["device_code"], "account": values["account"], "email": values["email"], "proxy_id": values["proxy_id"]}
-                        return render_template("mfa_add.html", flow=flow, key=key)
-                    errors.append(str(error))
-                    login = None
+                flow = function.device_code_start(proxies=proxies)
+                key = uuid.uuid4().hex
+                _mfa_add_flows[key] = {"device_code": flow["device_code"], "account": values["account"], "email": values["email"], "proxy_id": values["proxy_id"]}
+                return render_template("mfa_add.html", flow=flow, key=key)
                 if login is not None:
                     stored_client_id = values["email"]
                     stored_tenant_id = login.get("tenant_id") or "organizations"
