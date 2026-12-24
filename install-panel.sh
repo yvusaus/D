@@ -5,6 +5,7 @@ set -e
 export DEBIAN_FRONTEND=noninteractive
 [ "$(id -u)" = "0" ] || { echo "请用 root 运行"; exit 1; }
 DOMAIN="${1:-}"
+if [ -n "$DOMAIN" ]; then BIND=127.0.0.1; else BIND=0.0.0.0; fi
 
 echo "=== 1. 基础组件 ==="
 apt-get update -y >/tmp/apt.log 2>&1
@@ -43,7 +44,7 @@ echo BUILD_OK
 echo "=== 6. 启动面板 ==="
 mkdir -p /root/azure-data
 docker rm -f az >/dev/null 2>&1 || true
-docker run -d --name az --restart unless-stopped -p 127.0.0.1:18888:18888 -v /root/azure-data:/root/azure azure-manager-proxy >/dev/null
+docker run -d --name az --restart unless-stopped -p ${BIND:-127.0.0.1}:18888:18888 -v /root/azure-data:/root/azure azure-manager-proxy >/dev/null
 for i in $(seq 1 30); do curl -s -o /dev/null http://127.0.0.1:18888/login && break; sleep 1; done
 curl -s -o /dev/null -w "面板本机检查 HTTP %{http_code}\n" http://127.0.0.1:18888/login
 
@@ -86,8 +87,9 @@ case "$1" in
     ;;
   update)
     cd /root/ds-src && git pull && docker build -q -t azure-manager-proxy . >/dev/null
+    if [ -f /etc/nginx/sites-enabled/ds-panel ]; then BIND=127.0.0.1; else BIND=0.0.0.0; fi
     docker rm -f az >/dev/null
-    docker run -d --name az --restart unless-stopped -p 127.0.0.1:18888:18888 -v /root/azure-data:/root/azure azure-manager-proxy >/dev/null
+    docker run -d --name az --restart unless-stopped -p $BIND:18888:18888 -v /root/azure-data:/root/azure azure-manager-proxy >/dev/null
     echo UPDATE_OK
     ;;
   uninstall)
@@ -123,7 +125,7 @@ NGINX_EOF
   PANEL_URL="https://$DOMAIN"
 else
   PUBLIC_IP=$(curl -s -4 --max-time 10 ifconfig.me || echo "本机IP")
-  PANEL_URL="http://$PUBLIC_IP:18888（未配域名/HTTPS，18888只绑本机，外网打不开，需配反代）"
+  PANEL_URL="http://$PUBLIC_IP:18888（未配域名，HTTP 明文访问；后台安全组放行 TCP 18888）"
 fi
 
 echo ""
