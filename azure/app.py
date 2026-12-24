@@ -1133,6 +1133,7 @@ def run_operation(log_id, credential_id, operation, args):
 
 
 def queue_operation(credential_record, action, target, operation, args):
+    clear_vm_cache(credential_record.id)
     log_id = create_operation_log(credential_record, action, target)
     try:
         task_executor.submit(run_operation, log_id, credential_record.id, operation, args)
