@@ -3,9 +3,9 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <link rel="icon" type="image/x-icon" href="{{ url_for('static', filename='favicon.ico') }}">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>☁️</text></svg>">
     <link rel="stylesheet" href="{{ url_for('static', filename='vendor/bootstrap/bootstrap.min.css') }}">
-    <link rel="stylesheet" href="{{ url_for('static', filename='vendor/bootstrap-icons/bootstrap-icons.min.css') }}">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
     <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
     <title>{% block title %}Azure Manager{% endblock %}</title>
 </head>
@@ -14,7 +14,7 @@
     <header class="navbar navbar-expand-md navbar-dark app-navbar">
         <div class="container app-container">
             <a class="navbar-brand d-inline-flex align-items-center gap-2" href="{{ url_for('index') if current_user.is_authenticated else url_for('login') }}">
-                <img class="app-brand-logo" src="{{ url_for('static', filename='azure.png') }}" alt="">
+                <span class="app-brand-logo" aria-hidden="true" style="font-size:1.4rem;line-height:1">☁️</span>
                 <span>Azure Manager</span>
             </a>
             {% if current_user.is_authenticated %}
