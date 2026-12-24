@@ -113,7 +113,7 @@ def location_options_for(credential_record):
     allowed_locations = credential_record.get_allowed_locations()
     if not allowed_locations:
         return VM_LOCATIONS
-    return [(code, location_display(code)) for code in allowed_locations]
+    return [(code, LOCATION_LABELS.get(code, code)) for code in allowed_locations]
 ACCOUNT_PAGE_SIZE = 10
 PAGE_SIZE_OPTIONS = (10, 20, 50)
 DEFAULT_VM_CACHE_DAYS = 1
