@@ -865,6 +865,8 @@ def get_cached_vm_list(credential_record, cache_days, force_refresh=False):
             credential_record.subscription_id, credential,
             proxies=account_proxies(credential_record),
         )
+        for vm in vms:
+            vm["location"] = LOCATION_LABELS.get(vm.get("location"), vm.get("location"))
         with vm_cache_lock:
             vm_cache[credential_record.id] = {
                 "signature": vm_cache_signature(credential_record),
