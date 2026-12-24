@@ -2680,6 +2680,15 @@ def delete_vm(credential_id):
     return redirect(url_for("index"))
 
 
+
+@app.route("/logs/clear", methods=["POST"])
+@login_required
+def operation_logs_clear():
+    OperationLog.query.delete()
+    db.session.commit()
+    flash("任务日志已清空。")
+    return redirect(url_for("operation_logs"))
+
 @app.route("/logs")
 @login_required
 def operation_logs():
