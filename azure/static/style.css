@@ -450,9 +450,7 @@ body {
     width: 121px;
 }
 
-.vm-table .vm-ip-col {
-    width: 180px;
-}
+.vm-table .vm-ip-col { width: 260px; }
 
 .vm-table .vm-location-col {
     width: 130px;
@@ -1393,3 +1391,6 @@ body {
 .subscription-state-refresh { padding: 0 4px; font-size: 11px; line-height: 1.4; vertical-align: baseline; }
 .account-name-cell { min-width: 110px; }
 .account-name-text { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 140px; display: inline-block; vertical-align: middle; }
+
+.vm-location-column,.vm-size-column{white-space:nowrap}
+.vm-ip-line{white-space:nowrap}
