@@ -85,6 +85,7 @@
                             <i class="bi bi-plus-circle" aria-hidden="true"></i>
                             创建 VM
                         </a>
+                        {% if credential.auth_type == "user" %}<a class="btn btn-sm btn-warning" href="{{ url_for('account_mfa', credential_id=credential.id) }}">MFA 授权</a>{% endif %}
                         <a class="btn btn-sm btn-light border" href="{{ url_for('vm_list', credential_id=credential.id) }}">
                             <i class="bi bi-server" aria-hidden="true"></i>
                             管理 VM

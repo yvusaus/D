@@ -2105,6 +2105,43 @@ def account_add():
     return redirect(url_for("index", page=last_page, per_page=page_size))
 
 
+
+_device_flows = {}
+
+@app.route("/account/<int:credential_id>/mfa", methods=["GET", "POST"])
+@login_required
+def account_mfa(credential_id):
+    record = Credential.query.get_or_404(credential_id)
+    proxies = account_proxies(record)
+    if request.method == "POST":
+        try:
+            flow = function.device_code_start(proxies=proxies)
+        except Exception as error:
+            flash(str(error)); return redirect(url_for("index"))
+        _device_flows[credential_id] = flow["device_code"]
+        return render_template("mfa.html", record=record, flow=flow)
+    return render_template("mfa.html", record=record, flow=None)
+
+@app.route("/account/<int:credential_id>/mfa/poll")
+@login_required
+def account_mfa_poll(credential_id):
+    record = Credential.query.get_or_404(credential_id)
+    code = _device_flows.get(credential_id)
+    if not code:
+        return jsonify(status="error", message="授权已过期，请重新开始")
+    result = function.device_code_poll(code, proxies=account_proxies(record))
+    if result.get("status") == "ok":
+        if not result.get("refresh_token"):
+            return jsonify(status="error", message="微软没有返回授权，请重试")
+        record.auth_type = "user"
+        if result.get("tenant_id"):
+            record.tenant_id = result["tenant_id"]
+        record.set_client_secret(result["refresh_token"])
+        db.session.commit()
+        _device_flows.pop(credential_id, None)
+        clear_vm_cache(credential_id)
+    return jsonify(result)
+
 @app.route("/account/<int:credential_id>/edit", methods=["GET", "POST"])
 @login_required
 def account_edit(credential_id):

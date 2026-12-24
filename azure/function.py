@@ -871,3 +871,31 @@ def list_vms(subscription_id, credential, proxies=None):
             "details_error": details_error,
         })
     return sorted(virtual_machines, key=lambda item: (item["resource_group"].lower(), item["name"].lower()))
+
+def device_code_start(proxies=None, session=None):
+    request_session = _login_session(proxies=proxies, session=session)
+    response = request_session.post(
+        "https://login.microsoftonline.com/organizations/oauth2/v2.0/devicecode",
+        data={"client_id": AZURE_CLI_CLIENT_ID, "scope": MANAGEMENT_SCOPE + " openid profile"},
+        headers={"Accept": "application/json"}, timeout=30)
+    payload = response.json() if response.content else {}
+    if not response.ok or not payload.get("device_code"):
+        raise RuntimeError("获取 MFA 授权码失败，请重试")
+    return payload
+
+def device_code_poll(device_code, proxies=None, session=None):
+    request_session = _login_session(proxies=proxies, session=session)
+    response = request_session.post(
+        LOGIN_TOKEN_URL.format("organizations"),
+        data={"client_id": AZURE_CLI_CLIENT_ID,
+              "grant_type": "urn:ietf:params:oauth:grant-type:device_code",
+              "device_code": device_code},
+        headers={"Accept": "application/json"}, timeout=30)
+    payload = response.json() if response.content else {}
+    if response.ok and payload.get("access_token"):
+        return {"status": "ok", "refresh_token": payload.get("refresh_token"),
+                "tenant_id": _parse_tenant_id(payload.get("id_token"))}
+    error = payload.get("error") if isinstance(payload, dict) else None
+    if error in ("authorization_pending", "slow_down"):
+        return {"status": "pending"}
+    return {"status": "error", "message": _login_error_message(payload, response.status_code)}

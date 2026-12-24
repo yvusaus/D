@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}MFA 授权{% endblock %}
+{% block content %}
+<div class="container py-4" style="max-width:560px">
+<h1 class="fs-4">MFA 授权：{{ record.account }}</h1>
+{% if not flow %}
+<p>点下面按钮获取授权码，然后打开微软页面登录并输验证器验证码。授权后这个账号就能创建、删除、换 IP。</p>
+<form method="post"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="btn btn-primary">开始 MFA 授权</button></form>
+{% else %}
+<p>1. 打开 <a href="{{ flow.verification_uri }}" target="_blank">{{ flow.verification_uri }}</a></p>
+<p>2. 输入代码：<strong style="font-size:1.4rem">{{ flow.user_code }}</strong></p>
+<p>3. 登录这个账号并输验证器验证码，完成后这里会自动成功。</p>
+<p id="mfa-status">等待授权…</p>
+<script>
+setInterval(function(){fetch("{{ url_for('account_mfa_poll', credential_id=record.id) }}").then(r=>r.json()).then(d=>{
+ if(d.status==="ok"){document.getElementById("mfa-status").textContent="授权成功，正在返回…";location.href="{{ url_for('index') }}";}
+ else if(d.status==="error"){document.getElementById("mfa-status").textContent=d.message||"授权失败";}
+});},5000);
+</script>
+{% endif %}
+</div>
+{% endblock %}
