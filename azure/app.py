@@ -2555,6 +2555,7 @@ def changeipv6_vm(credential_id):
 def deleteipv6_vm(credential_id):
     credential_record = Credential.query.get_or_404(credential_id)
     resource_group, vm_name = validate_vm_target(request.form)
+    clear_vm_cache(credential_record.id)
     queue_operation(
         credential_record, "删除 IPv6", "{}/{}".format(resource_group, vm_name),
         function.delete_public_ip, (resource_group, vm_name, "IPV6"),
@@ -2568,6 +2569,7 @@ def deleteipv6_vm(credential_id):
 def deleteipv4_vm(credential_id):
     credential_record = Credential.query.get_or_404(credential_id)
     resource_group, vm_name = validate_vm_target(request.form)
+    clear_vm_cache(credential_record.id)
     queue_operation(
         credential_record, "删除 IPv4", "{}/{}".format(resource_group, vm_name),
         function.delete_public_ip, (resource_group, vm_name, "IPV4"),
