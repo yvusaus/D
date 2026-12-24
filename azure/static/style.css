@@ -435,7 +435,7 @@ body {
 
 .vm-table {
   width: 100%;
-  min-width: 0;
+  min-width: 1120px;
   table-layout: fixed;
 }
 
@@ -456,9 +456,7 @@ body {
     width: 130px;
 }
 
-.vm-table .vm-size-col {
-    width: auto;
-}
+.vm-table .vm-size-col { width: 170px; }
 
 .vm-table .vm-status-col {
     width: 150px;
