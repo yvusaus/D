@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}MFA 添加账号{% endblock %}
+{% block content %}
+<div class="container py-4" style="max-width:560px">
+<h1 class="fs-4">MFA 添加账号</h1>
+{% if not flow %}
+<form method="post"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="step" value="start">
+<div class="mb-3"><label class="form-label">账号名称</label><input class="form-control" name="account" required></div>
+<div class="mb-3"><label class="form-label">邮箱</label><input class="form-control" name="email" required></div>
+<button class="btn btn-primary">开始 MFA 授权</button></form>
+{% else %}
+<p>1. 打开 <a href="{{ flow.verification_uri }}" target="_blank">{{ flow.verification_uri }}</a></p>
+<p>2. 输入代码：<strong style="font-size:1.4rem">{{ flow.user_code }}</strong></p>
+<p>3. 登录并输验证器验证码，完成后自动添加。</p>
+<p id="mfa-status">等待授权…</p>
+<script>
+setInterval(function(){fetch("{{ url_for('account_mfa_add_poll', key=key) }}").then(r=>r.json()).then(d=>{
+ if(d.status==="ok"){document.getElementById("mfa-status").textContent="添加成功，正在返回…";location.href="{{ url_for('index') }}";}
+ else if(d.status==="error"){document.getElementById("mfa-status").textContent=d.message||"授权失败";}
+});},5000);
+</script>
+{% endif %}
+</div>
+{% endblock %}

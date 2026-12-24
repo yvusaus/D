@@ -2108,6 +2108,58 @@ def account_add():
 
 _device_flows = {}
 
+
+_mfa_add_flows = {}
+
+@app.route("/account/mfa-add", methods=["GET", "POST"])
+@login_required
+def account_mfa_add():
+    if request.method == "POST" and request.form.get("step") == "start":
+        account = request.form.get("account", "").strip()
+        email = request.form.get("email", "").strip()
+        if not account or not email:
+            flash("账号名称和邮箱都要填"); return render_template("mfa_add.html", flow=None)
+        try:
+            flow = function.device_code_start()
+        except Exception as error:
+            flash(str(error)); return render_template("mfa_add.html", flow=None)
+        key = uuid.uuid4().hex
+        _mfa_add_flows[key] = {"device_code": flow["device_code"], "account": account, "email": email}
+        return render_template("mfa_add.html", flow=flow, key=key)
+    return render_template("mfa_add.html", flow=None)
+
+@app.route("/account/mfa-add/poll")
+@login_required
+def account_mfa_add_poll():
+    key = request.args.get("key", "")
+    pending = _mfa_add_flows.get(key)
+    if not pending:
+        return jsonify(status="error", message="授权已过期，请重新开始")
+    result = function.device_code_poll(pending["device_code"])
+    if result.get("status") == "ok":
+        if not result.get("refresh_token"):
+            return jsonify(status="error", message="微软没有返回授权，请重试")
+        tenant = result.get("tenant_id") or "organizations"
+        credential = function.create_user_credential_object(tenant, result["refresh_token"])
+        try:
+            subscription_id = function.resolve_subscription_id(credential)
+            function.validate_credential(subscription_id, credential)
+            allowed, _note = query_allowed_locations(subscription_id, credential, None)
+            state, _snote = query_subscription_state(subscription_id, credential, None)
+        except Exception as error:
+            return jsonify(status="error", message=friendly_error_message(error, context="验证账号失败"))
+        record = Credential(account=pending["account"], email=pending["email"],
+                            client_id=pending["email"], tenant_id=tenant,
+                            subscription_id=subscription_id, auth_type="user")
+        record.set_client_secret(result["refresh_token"])
+        record.set_allowed_locations(allowed)
+        if state:
+            record.subscription_state = state
+            record.subscription_state_checked_at = datetime.utcnow()
+        db.session.add(record); db.session.commit()
+        _mfa_add_flows.pop(key, None)
+    return jsonify(result)
+
 @app.route("/account/<int:credential_id>/mfa", methods=["GET", "POST"])
 @login_required
 def account_mfa(credential_id):
