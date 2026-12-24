@@ -2693,6 +2693,7 @@ def account_quota(credential_id):
     rows = function.quota_usage(record.subscription_id, azure_credential(record), locations, proxies=account_proxies(record))
     for row in rows:
         row["location"] = LOCATION_LABELS.get(row["location"], row["location"])
+    rows.sort(key=lambda r: (0 if "B" in r["name"] else 1, r["location"]))
     return render_template("quota.html", record=record, rows=rows)
 
 @app.route("/logs/clear", methods=["POST"])
