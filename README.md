@@ -56,12 +56,6 @@ ds log
 ds update
 ```
 
-只卸载面板（Docker、Nginx、证书和面板数据都保留）：
-
-```bash
-ds uninstall
-```
-
 ## 数据与主密钥
 
 容器以 `/root/azure` 为当前启动目录。首次启动会在该目录生成：
@@ -86,36 +80,7 @@ ghcr.io/elunez/azure-manager:latest
 
 生产容器使用 Gunicorn 单 Worker、`gthread` 和 4 个线程运行。单 Worker 用于保持任务队列、费用缓存、VM 缓存及登录限速状态的一致性。
 
-## 界面截图
-
-管理界面基于 Bootstrap `5.3.7` 和 Bootstrap Icons `1.13.1`，使用 Flask/Jinja2 服务端渲染，不依赖 Node.js 或前端构建流程。静态资源固定在 `azure/static/vendor`，运行时不访问 CDN。
-
-账号新增和编辑使用共享弹窗，删除及高风险 VM 操作使用确认弹窗，Flask Flash 消息使用紧凑 Toast 展示。
-
-<table>
-  <tr>
-    <td align="center"><strong>登录</strong><br><img src="docs/images/login.jpg" alt="登录" width="480"></td>
-    <td align="center"><strong>账号管理</strong><br><img src="docs/images/account-management.jpg" alt="账号管理" width="480"></td>
-  </tr>
-  <tr>
-    <td align="center"><strong>添加 Azure 账号</strong><br><img src="docs/images/account-form.jpg" alt="添加 Azure 账号" width="480"></td>
-    <td align="center"><strong>VM 管理</strong><br><img src="docs/images/vm-management.jpg" alt="VM 管理" width="480"></td>
-  </tr>
-  <tr>
-    <td align="center"><strong>创建 VM</strong><br><img src="docs/images/create-vm.jpg" alt="创建 VM" width="480"></td>
-    <td align="center"><strong>费用概览</strong><br><img src="docs/images/cost-overview.jpg" alt="费用概览" width="480"></td>
-  </tr>
-  <tr>
-    <td align="center"><strong>任务日志</strong><br><img src="docs/images/task-logs.jpg" alt="任务日志" width="480"></td>
-    <td align="center"><strong>系统设置：常规设置</strong><br><img src="docs/images/settings-general.jpg" alt="系统设置：常规设置" width="480"></td>
-  </tr>
-  <tr>
-    <td align="center"><strong>系统设置：账号安全</strong><br><img src="docs/images/settings-account.jpg" alt="系统设置：账号安全" width="480"></td>
-    <td align="center"><strong>登录记录</strong><br><img src="docs/images/login-audit.jpg" alt="登录记录" width="480"></td>
-  </tr>
-</table>
-
-### 错误排查
+## 错误排查
 
 页面遇到未预期异常时，只会显示通用提示和错误编号，不会返回服务器路径、SDK 响应或异常堆栈。请根据页面显示的错误编号查看容器日志：
 
