@@ -91,3 +91,10 @@
     </div>
 </form>
 {% endblock %}
+<script>
+(function(){var s=document.getElementById('vm-size'),o=document.getElementById('vm-os');if(!s||!o)return;
+function sync(){var arm=s.value.indexOf('B2pts')>=0;
+ if(arm){if(o.value.indexOf('ARM64')<0)o.value='Debian_13_ARM64';}
+ else{if(o.value.indexOf('ARM64')>=0)o.value='Debian_13_X64';}}
+s.addEventListener('change',sync);sync();})();
+</script>
