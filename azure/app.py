@@ -92,7 +92,7 @@ VM_SIZES = [
 DISK_SIZES = (64, 128, 256)
 LOCATION_LABELS = dict(VM_LOCATIONS)
 DEFAULT_LOCATION = "southeastasia"
-PREFERRED_LOCATION_ORDER = ("southeastasia", "malaysiawest", "japaneast", "japanwest", "koreacentral", "eastasia")
+PREFERRED_LOCATION_ORDER = ("southeastasia", "malaysiawest", "japaneast", "japanwest", "koreacentral", "eastasia", "indonesiacentral", "koreasouth", "newzealandnorth", "australiaeast", "centralus", "eastus", "eastus2", "westus", "westus2", "westus3", "northcentralus", "southcentralus", "westcentralus", "northeurope", "westeurope", "uksouth")
 
 
 def location_display(code):
